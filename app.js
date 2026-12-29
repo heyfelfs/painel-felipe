@@ -1,5 +1,5 @@
 // Navigation, clicks, keyboard, charts, desktop app and start-up.
-Object.assign(CHANGES, CHANGES_FORA);
+Object.assign(CHANGES, CHANGES_FORA); Object.assign(MORE, ACOES_NUVEM);
 const APP_URL = '';
 S.year = +today().slice(0, 4);
 const NAV = [['today', () => 'Hoje', 'home'], ['week', () => 'Esta semana', 'week'], ['calendar', () => 'Calendário', 'cal']];

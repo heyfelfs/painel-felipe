@@ -382,3 +382,6 @@ mark{color:inherit;background:none;border-radius:4px;-webkit-box-decoration-brea
 .escuro .plaque{color:#fff}.escuro .month .cell{box-shadow:none}
 /* O total em reais encolhe para caber no bloco. */
 .tile{container-type:inline-size}.tile b.long{font-size:clamp(20px,min(3.3vw,17cqi),42px);white-space:nowrap}
+
+/* ---------- conta (sincronização) ---------- */
+#conta form{display:grid;gap:14px}#conta .aviso:empty{display:none}#conta .aviso{font-weight:600}#conta .fld,#conta .sub{margin:0}

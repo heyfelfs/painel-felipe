@@ -117,6 +117,7 @@ function saveText() {
   if (S.mode === 'browser') return S.save === 'none' ? ['Não está salvando. Exporte um backup antes de fechar', 'bad'] : ['Salvo só neste navegador', 'warn'];
   if (S.save === 'saving') return ['Salvando', ''];
   if (S.save === 'failed') return [n ? `Não consegui salvar ${plural(n, 'alteração')}` : 'Não consegui salvar. Recarregue a página', 'bad'];
+  if (Nuvem.texto()) return Nuvem.texto();
   if (S.save === 'saved') return ['Salvo', 'ok'];
   return ['Salvo neste aparelho', ''];
 }

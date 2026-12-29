@@ -16,11 +16,11 @@ O caminho geral é o mesmo em todas:
 Depois da primeira visita, o painel abre até sem internet.
 
 ONDE FICAM SEUS DADOS
-Só no navegador do aparelho em que você digitou. Quem abrir o mesmo endereço vê um painel vazio.
-- Os aparelhos NÃO se sincronizam. Para passar de um para outro: Ajustes > Exportar backup, e depois
-  Importar backup no outro. As imagens vão junto.
-- Limpar os dados do navegador apaga tudo. Exporte um backup de vez em quando.
-- Os dados ficam presos ao endereço. Se testou com dois cliques e depois publicou, leve tudo pelo backup.
+Sem conta: só no navegador do aparelho em que você digitou.
+Com conta: também no seu projeto do Supabase, e aparecem em todos os aparelhos em que você entrar.
+- Para ligar: rode o supabase.sql no SQL Editor do Supabase, abra Ajustes > Sincronizar aparelhos e crie a conta.
+- Se dois aparelhos mudarem o mesmo item, fica a mudança mais recente.
+- O plano grátis do Supabase não faz backup. Exporte o seu em Ajustes de vez em quando.
 - O backup não tem senha. Guarde em lugar seguro.
 
 LEITURA DE EXTRATOS, AGENDAS E LIVROS (OPCIONAL)

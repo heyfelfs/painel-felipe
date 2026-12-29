@@ -7,8 +7,11 @@ const campoNota = (id, v) => `<div class="fld"><span class="lab" id="nota-lab">N
 
 const capaJogo = j => imgSrc(j.img) ? `<img src="${imgSrc(j.img)}" alt="">` : `<span class="semcapa">${mono(j.title)}</span>`;
 const cartaoJogo = j => `<li><button type="button" class="jogo" id="jogo-${esc(j.id)}" data-a="jogo" data-id="${esc(j.id)}"><span class="capa">${capaJogo(j)}</span><b>${esc(j.title)}</b>${estrelas(notaDe(j))}<small>${isDate(j.date) ? fD(j.date) : 'Sem data'}</small>${j.body ? `<span class="trecho">${esc(j.body)}</span>` : ''}</button></li>`;
+const jogosRecentes = () => all('game').sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || 0) - (a.created || 0));
+// Cartão da página Hoje: só aparece depois do primeiro jogo registrado.
+const ultimoJogo = () => { const j = jogosRecentes().find(x => isDate(x.date) && x.date <= today()); return j ? card('Último jogo <em>terminado</em>', `<button type="button" class="ultimo" id="ultimo-jogo" data-a="jogo" data-id="${esc(j.id)}"><span class="capa">${capaJogo(j)}</span><span><b>${esc(j.title)}</b>${notaDe(j) ? estrelas(notaDe(j)) : ''}<small>${fD(j.date)}</small></span></button>`, { id: 'c-jogo', side: btn('Ver todos', 'goto', { p: 'games' }, 'sm') }) : ''; };
 PAGES.games = () => {
-  const l = all('game').sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || 0) - (a.created || 0)), y = today().slice(0, 4), esteAno = l.filter(j => (j.date || '').startsWith(y)).length, t = tab('games', 'recentes');
+  const l = jogosRecentes(), y = today().slice(0, 4), esteAno = l.filter(j => (j.date || '').startsWith(y)).length, t = tab('games', 'recentes');
   const grade = x => `<ul class="jogos">${x.map(cartaoJogo).join('')}</ul>`, anos = [...new Set(l.map(j => (j.date || '').slice(0, 4)))];
   const corpo = !l.length ? card('Sua lista <em>começa aqui</em>', `<p class="empty">Terminou um jogo? Registre a data, dê uma nota e escreva o que achou.</p>${addBtn('Adicionar jogo', 'game')}`)
     : t === 'nota' ? grade([...l].sort((a, b) => notaDe(b) - notaDe(a))) : t === 'nome' ? grade([...l].sort((a, b) => String(a.title).localeCompare(b.title, 'pt-BR')))

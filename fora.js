@@ -79,7 +79,7 @@ const Fora = (() => {
     web: temAviso,
     install: { state: async () => convite ? 'available' : '', request: async () => { if (!convite) return 'failed'; convite.prompt(); const r = await convite.userChoice; convite = null; S.install = ''; return r.outcome === 'accepted' ? '' : 'declined'; } },
     permissions: { state: async () => temAviso ? Notification.permission : 'unavailable', request: () => Notification.requestPermission(), manage: async () => toast('Libere as notificações nas configurações do navegador para este site.') },
-    notification: { show: async ({ body }) => { const r = await navigator.serviceWorker?.getRegistration(), o = { body, icon: 'icone-192.png', lang: 'pt-BR' }; if (r?.showNotification) return r.showNotification(brand(), o); new Notification(brand(), o); } }
+    notification: { show: async ({ body }) => { const r = await navigator.serviceWorker?.getRegistration(), o = { body, icon: 'icone-mosaico-192.png', lang: 'pt-BR' }; if (r?.showNotification) return r.showNotification(brand(), o); new Notification(brand(), o); } }
   };
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));

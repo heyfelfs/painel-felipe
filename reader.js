@@ -224,28 +224,29 @@ async function bookFromShot(file) {
 
 /* ---------- colors and textures ---------- */
 const SOLIDS = [['#a82a60', 'Framboesa'], ['#d23f82', 'Rosa-choque'], ['#f59cb2', 'Rosa'], ['#f0b6c6', 'Rosa-bebê'], ['#e9b4b3', 'Blush'], ['#d5708b', 'Rosé'], ['#7f0a1c', 'Cereja'], ['#42060e', 'Cacau'], ['#a05c46', 'Canela'], ['#e49e91', 'Pêssego'], ['#b48d71', 'Latte'], ['#eeceb6', 'Creme'], ['#f2dcbe', 'Manteiga'], ['#cfe0c3', 'Sálvia'], ['#cdbdf0', 'Lilás']];
-const PATTERNS = [['pinkdot', 'Poá preto'], ['rosedot', 'Poá rosé'], ['blushdot', 'Poá blush'], ['pindot', 'Pontinhos'], ['mintstripe', 'Listra menta'], ['pinkstripe', 'Listra rosa'], ['lemonstripe', 'Listra limão'], ['candy', 'Listra bala'], ['cocoastripe', 'Listra cacau'], ['wiggle', 'Linhas onduladas'], ['creamcheck', 'Xadrez creme'], ['cocoacheck', 'Xadrez cacau'], ['softgingham', 'Vichy suave'], ['gingham', 'Vichy rosa'], ['hearts', 'Corações'], ['paws', 'Patinhas'], ['rose', 'Rosas'], ['stripe', 'Listra vinho'], ['garden', 'Onda jardim'], ['dots', 'Mini poá'], ['wave', 'Onda pêssego'], ['butter', 'Listra manteiga']];
+const PATTERNS = [['pinkdot', 'Poá preto'], ['rosedot', 'Poá rosé'], ['blushdot', 'Poá blush'], ['pindot', 'Pontinhos'], ['mintstripe', 'Listra menta'], ['pinkstripe', 'Listra rosa'], ['lemonstripe', 'Listra limão'], ['candy', 'Listra bala'], ['cocoastripe', 'Listra cacau'], ['wiggle', 'Linhas onduladas'], ['creamcheck', 'Xadrez creme'], ['cocoacheck', 'Xadrez cacau'], ['softgingham', 'Vichy suave'], ['gingham', 'Vichy rosa'], ['hearts', 'Corações'], ['paws', 'Patinhas'], ['rose', 'Rosas'], ['stripe', 'Listra vinho'], ['garden', 'Onda jardim'], ['dots', 'Mini poá'], ['wave', 'Onda pêssego'], ['butter', 'Listra manteiga'], ['estrelas', 'Estrelas'], ['brilhos', 'Brilhos']];
 const isHex = c => /^#[0-9a-f]{6}$/i.test(c || ''), okLook = c => isHex(c) || PATTERNS.some(p => p[0] === c);
 const lum = h => { const [r, g, b] = [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
 const tile = k => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${TEX[k][2]}" height="${TEX[k][3] || TEX[k][2]}">${TEX[k][1]}</svg>`)}")`;
 const lookCss = c => isHex(c) ? c : tile(c);
 let lookNow = '';
 function applyLook() {
-  const c = okLook(S.set.side) ? S.set.side : S.mode === 'loading' ? ls.get('pinkdash-look') : '', v = okLook(c) ? c : '#a82a60'; if (v === lookNow) return; lookNow = v; if (S.mode !== 'loading') ls.set('pinkdash-look', v);
+  applyTema();
+  const c = okLook(S.set.side) ? S.set.side : S.mode === 'loading' ? ls.get('pinkdash-look') : '', v = okLook(c) ? c : tema()?.nav || '#a82a60'; if (v === lookNow) return; lookNow = v; if (S.mode !== 'loading') ls.set('pinkdash-look', v);
   const e = $('#side'); e.style.background = lookCss(v); e.classList.toggle('tex', !isHex(v)); e.classList.toggle('lite', isHex(v) && 1.05 / (lum(v) + .05) < 4.5);
 }
 const folderOf = k => okLook(S.set.folders?.[k]) ? S.set.folders[k] : FOLDERS.find(f => f[0] === k)?.[2];
 const swatch = (c, n, on, a, o = {}) => `<button type="button" class="sw${on ? ' on' : ''}" id="sw-${a}-${c.replace('#', '')}" data-a="${a}" data-k="${c}"${data(o)} aria-pressed="${on}"><i style='background:${lookCss(c)}'></i><span>${n}</span></button>`;
 function sideCard() {
-  const cur = okLook(S.set.side) ? S.set.side : '#a82a60', own = isHex(cur) && !SOLIDS.some(s => s[0] === low(cur));
+  const cur = okLook(S.set.side) ? S.set.side : tema()?.nav || '#a82a60', own = isHex(cur) && !SOLIDS.some(s => s[0] === low(cur));
   return card('Cor da <em>barra lateral</em>', `<h3>Estampas</h3><div class="sws">${PATTERNS.map(([k, n]) => swatch(k, n, cur === k, 'side')).join('')}</div><h3>Cores</h3><div class="sws">${SOLIDS.map(([k, n]) => swatch(k, n, low(cur) === k, 'side')).join('')}<label class="sw${own ? ' on' : ''}"><input type="color" id="side-own" data-c="sideOwn" value="${isHex(cur) ? cur : '#f59cb2'}" aria-label="Escolher minha própria cor"><span>A minha</span></label></div>`, { id: 'c-side' });
 }
 function folderCard() {
-  return card('Cores <em>das pastas</em>', `<p>Toque em uma pasta para mudar.</p><div class="fpick">${FOLDERS.map(([k, n]) => `<button type="button" id="fc-${k}" data-a="folderPick" data-k="${k}">${folder(folderOf(k))}<span>${esc(n())}</span></button>`).join('')}</div><div class="acts">${btn('Mudar todas de uma vez', 'folderPick', { k: '*' }, 'sm')}${S.set.folders && Object.keys(S.set.folders).length ? btn('Voltar ao visual original', 'folderReset', {}, 'sm quiet') : ''}</div>`, { id: 'c-folders' });
+  return card('Cores <em>das pastas</em>', `<p>Toque em uma pasta para mudar.</p><div class="fpick">${FOLDERS.map(([k, n]) => `<button type="button" id="fc-${k}" data-a="folderPick" data-k="${k}">${folderFor(k)}<span>${esc(n())}</span></button>`).join('')}</div><div class="acts">${btn('Mudar todas de uma vez', 'folderPick', { k: '*' }, 'sm')}${S.set.folders && Object.keys(S.set.folders).length ? btn('Voltar às pastas do tema', 'folderReset', {}, 'sm quiet') : ''}</div>`, { id: 'c-folders' });
 }
 const setFolder = (k, c) => { setting({ folders: k === '*' ? Object.fromEntries(FOLDERS.map(f => [f[0], c])) : { ...S.set.folders, [k]: c } }); };
 function pickFolder(k) {
-  const d = $('#ask'), now = k === '*' ? '' : folderOf(k), one = (c, n) => `<button type="button" class="${c === now ? 'on' : ''}" aria-pressed="${c === now}" data-k="${c}">${folder(c)}<span>${n}</span></button>`; d.onclose = null;
+  const d = $('#ask'), now = k === '*' || (tema() && !S.set.folders?.[k]) ? '' : folderOf(k), one = (c, n) => `<button type="button" class="${c === now ? 'on' : ''}" aria-pressed="${c === now}" data-k="${c}">${folder(c)}<span>${n}</span></button>`; d.onclose = null;
   d.innerHTML = `<header class="dtop"><h2>${k === '*' ? 'Todas as <em>pastas</em>' : esc(FOLDERS.find(f => f[0] === k)[1]())}</h2><button type="button" class="round" data-k="" aria-label="Fechar">${ic('x')}</button></header><div class="fpick">${PATTERNS.map(([c, n]) => one(c, n)).join('')}${SOLIDS.map(([c, n]) => one(c, n)).join('')}</div><label class="tick own"><input type="color" value="${isHex(now) ? now : '#f59cb2'}" aria-label="Minha própria cor">Minha própria cor</label>`;
   d.onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; d.close(); if (b.dataset.k) setFolder(k, b.dataset.k); };
   $('input', d).onchange = e => { d.close(); setFolder(k, e.target.value); }; d.showModal();

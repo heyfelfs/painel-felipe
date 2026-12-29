@@ -8,7 +8,7 @@ function drawNav() {
   $('#brand').textContent = brand();
   applyLook();
   const a = (k, l, i) => `<a href="#${k}" class="${S.route === k ? 'on' : ''}"${S.route === k ? ' aria-current="page"' : ''}>${i}<span>${esc(l)}</span></a>`;
-  $('#nav').innerHTML = NAV.map(([k, n, i]) => a(k, n(), ic(i))).join('') + '<p>Minhas pastas</p>' + FOLDERS.map(([k, n]) => a(k, n(), folder(folderOf(k)))).join('') + '<p>Mais</p>' + a('setup', 'Ajustes', ic('gear'));
+  $('#nav').innerHTML = NAV.map(([k, n, i]) => a(k, n(), ic(i))).join('') + '<p>Minhas pastas</p>' + FOLDERS.map(([k, n]) => a(k, n(), folderFor(k))).join('') + '<p>Mais</p>' + a('setup', 'Ajustes', ic('gear'));
   $('#bottom').innerHTML = NAV.map(([k, n, i]) => a(k, n().replace('Esta s', 'S'), ic(i))).join('') + `<button type="button" data-a="add" class="fab" aria-label="Adicionar algo">${ic('plus')}</button><button type="button" data-a="menu">${ic('menu')}<span>Pastas</span></button>`;
   const b = $('#inst'); b.hidden = !(S.install === 'available' || S.install === 'installed') || !!S.desk?.fs; b.textContent = S.install === 'installed' ? 'Abrir app' : 'Instalar como app';
 }

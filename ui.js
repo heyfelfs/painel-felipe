@@ -104,7 +104,7 @@ const tab = (page, def) => S.sub[page] || def;
 const stepper = (label, a, prev = 'Anterior', next = 'Próximo') => `<div class="stepper"><button type="button" class="round" id="${a}-prev" data-a="${a}" data-k="-1" aria-label="${prev}">${ic('left')}</button><strong>${esc(label)}</strong><button type="button" class="round" id="${a}-next" data-a="${a}" data-k="1" aria-label="${next}">${ic('right')}</button></div>`;
 const find = (id, ph) => `<label class="find">${ic('search')}<input type="search" id="qa-${id}" value="${esc(S.qa['qa-' + id] || '')}" placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off"></label>`;
 const q = id => flat(S.qa['qa-' + id]);
-const textOf = it => Object.entries(it).filter(([k, v]) => typeof v === 'string' && !['id', 'type', 'img', 'goalId', 'potId'].includes(k)).map(([, v]) => v).join(' ');
+const textOf = it => Object.entries(it).filter(([k, v]) => typeof v === 'string' && !['id', 'type', 'img', 'goalId', 'potId', 'imp', 'semSoma'].includes(k)).map(([, v]) => v).join(' ');
 const safeLink = u => { try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch { return ''; } };
 const linkOut = (u, label = 'Abrir link') => safeLink(u) ? `<a class="out" href="${esc(safeLink(u))}" target="_blank" rel="noopener noreferrer">${ic('link')}${esc(label)}</a>` : '';
 const imgSrc = id => /^[\w-]{8,80}$/.test(id || '') ? Fora.url(id) : '';

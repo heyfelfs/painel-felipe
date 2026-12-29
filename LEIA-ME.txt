@@ -29,7 +29,11 @@ Crie uma Edge Function chamada "capas" com o conteúdo de capas.ts e guarde nos 
 TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET. Nunca coloque essas duas chaves nos arquivos do site.
 Sem isso, dá para escolher a imagem da capa à mão.
 
-LEITURA DE EXTRATOS, AGENDAS E LIVROS (OPCIONAL)
+LEITURA DE FATURAS E EXTRATOS
+Finanças > Envie uma fatura. Aceita PDF baixado do banco, OFX e CSV, inclusive PDF com senha.
+O arquivo é lido no próprio aparelho e não é enviado. Para extratos, prefira o OFX ou o CSV.
+
+LEITURA DE FOTOS, AGENDAS E LIVROS (OPCIONAL)
 Precisa de uma chave da API do Claude (console da Anthropic), cobrada à parte da assinatura do Claude.
 Cole em Ajustes > Claude. Ela fica só naquele navegador. Todo o resto funciona sem chave.
 

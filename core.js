@@ -203,7 +203,7 @@ function moneyRows(from, to) {
   const r = [], add = (it, date, kind, amount, group) => { if (isDate(date) && date >= from && date <= to) r.push({ it, date, kind, amount: num(amount), group: String(group || 'Outros').trim() || 'Outros', title: it.title }); };
   for (const it of S.items.values()) {
     if (it.type === 'txn') add(it, it.date, it.kind, it.amount, it.kind === 'debt' ? 'Pagamento de dívida' : it.kind === 'giving' ? it.group || 'Doações' : it.group);
-    if (it.type === 'bill') for (const l of it.paidLog || []) add(it, l.on, 'expense', l.amount, it.group || 'Contas');
+    if (it.type === 'bill') for (const l of it.paidLog || []) if (!String(it.semSoma || '').includes(l.due)) add(it, l.on, 'expense', l.amount, it.group || 'Contas');
     if (it.type === 'buy') for (const c of Object.values(it.checks || {})) if (c && has(c.amount)) add(it, c.on, 'expense', c.amount, it.group || (it.sub ? 'Assinaturas' : 'Compras'));
   }
   return r.sort((a, b) => b.date.localeCompare(a.date));

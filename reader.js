@@ -3,7 +3,7 @@
 
 /* ---------- statements and paychecks ---------- */
 const EVERY = [['once', 'Só uma vez'], ['weekly', 'Toda semana'], ['biweekly', 'A cada 2 semanas'], ['monthly', 'Todo mês'], ['quarterly', 'A cada 3 meses'], ['yearly', 'Todo ano']];
-const KINDS = [['bill', 'Conta'], ['sub', 'Assinatura'], ['income', 'Entrada']];
+const KINDS = [['bill', 'Conta'], ['sub', 'Assinatura'], ['income', 'Entrada'], ['gasto', 'Gasto']];
 let R = null; // the open reader: {step, msg, items, ctl}
 // Account, card and ID numbers are not needed to find a bill, so they are blanked out of text before it is sent.
 // CPF, CNPJ, agência e linha digitável de boleto também somem.
@@ -70,17 +70,18 @@ function readItems(j) {
   }).filter(Boolean);
 }
 function openReader(mode = 'money') {
-  R = { step: 'start', mode, items: [] }; const d = $('#read'); d.onclose = () => { if (d.open) return; R?.ctl?.abort(); R = null; d.innerHTML = ''; }; drawReader(); d.showModal();
+  R = { step: 'start', mode, items: [] }; const d = $('#read'); d.onclose = () => { if (d.open) return; R?.ctl?.abort(); R?.largar?.(); R = null; d.innerHTML = ''; }; drawReader(); d.showModal();
 }
 const readMsg = c => ({ chave: 'A chave da API não foi aceita. Confira em Ajustes.', sem_credito: 'Sua conta da API está sem créditos.', offline: 'Não consegui falar com o Claude. Confira a internet.', not_granted: 'O Claude precisa da sua permissão para ler isto. Recarregue a página e escolha Permitir.', rate_limited: 'Você chegou ao limite do Claude por enquanto. Tente mais tarde.', session_expired: 'Entre no Claude de novo e tente outra vez.', image_rejected: 'Não consegui ler essa imagem. Tente JPG, PNG ou PDF.', images_unavailable: 'Não dá para ler imagens aqui. Tente um PDF baixado do seu banco.', prompt_too_large: 'Esse arquivo é longo demais. Tente um mês por vez.', sampling_disabled: 'O Claude não está disponível para esta conta.' }[c] || 'O Claude não terminou de ler. Tente de novo ou use uma cópia mais nítida.');
 function drawReader() {
-  const d = $('#read'), top = `<header class="dtop"><h2>${R.step === 'review' ? 'Confira <em>e adicione</em>' : R.mode === 'cal' ? 'Preencher meu <em>calendário</em>' : 'Ler um <em>extrato ou holerite</em>'}</h2><button type="button" class="round" data-a="readClose" aria-label="Fechar">${ic('x')}</button></header>`;
+  const d = $('#read'), top = `<header class="dtop"><h2>${R.step === 'review' ? 'Confira <em>e adicione</em>' : R.mode === 'cal' ? 'Preencher meu <em>calendário</em>' : 'Ler <em>fatura ou extrato</em>'}</h2><button type="button" class="round" data-a="readClose" aria-label="Fechar">${ic('x')}</button></header>`;
   if (R.step === 'busy') d.innerHTML = top + `<div class="reading-now" role="status"><i></i><p><b>${esc(R.msg)}</b><br>Pode levar até um minuto.</p></div>${btn('Parar', 'readClose')}`;
+  else if (R.step === 'senha') d.innerHTML = top + leitorSenha();
   else if (R.mode === 'cal') d.innerHTML = top + calBody();
   else if (R.step === 'review') {
     const n = R.items.filter(x => x.on).length, sel = (i, k, o, v) => `<select data-r="${k}" data-i="${i}" aria-label="${k === 'kind' ? 'Tipo' : 'Frequência'}">${o.map(([a, l]) => `<option value="${a}"${a === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
-    d.innerHTML = top + `<p>${R.items.length ? `Encontrei ${plural(R.items.length, 'item')}. Corrija o que estiver errado e desmarque o que não quiser.` : ''}${R.cut ? ' Era longo, então só as primeiras páginas foram lidas.' : ''}</p><ul class="found">${R.items.map((x, i) => `<li class="${x.on ? '' : 'skip-it'}"><button type="button" class="ck${x.on ? ' on' : ''}" role="checkbox" aria-checked="${x.on}" id="rd-${i}" data-a="readTick" data-k="${i}" aria-label="Adicionar ${esc(x.name)}">${ic('check')}</button><div><input type="text" data-r="name" data-i="${i}" value="${esc(x.name)}" aria-label="Nome"><div class="line">${sel(i, 'kind', KINDS, x.kind)}<span class="cash"><i>${esc(S.set.currency || 'R$')}</i><input type="text" inputmode="decimal" data-r="amount" data-i="${i}" value="${x.amount.toFixed(2).replace('.', ',')}" aria-label="Valor"></span><input type="date" data-r="date" data-i="${i}" value="${x.date}" aria-label="${x.kind === 'income' ? 'Data do pagamento' : 'Próximo vencimento'}">${x.kind === 'income' ? '' : sel(i, 'every', x.kind === 'sub' ? PERIOD : EVERY, x.every)}</div>${x.note ? `<p class="sub">${esc(x.note)}</p>` : ''}</div></li>`).join('')}</ul><p class="err" id="rerr" role="alert"></p><div class="acts rfoot">${btn(n ? `Adicionar ${n} ao meu painel` : 'Nada marcado', 'readAdd', {}, 'main')}${btn('Ler outro', 'readAgain')}</div>`;
-  } else d.innerHTML = top + (R.msg ? `<p class="note" role="alert">${esc(R.msg)}</p>` : '') + (S.ask ? `<p>Envie um extrato, uma conta, uma fatura ou um holerite. As contas, assinaturas e entradas são preenchidas para você, e você confere tudo antes de adicionar.</p><label class="btn main big">${ic('photo')}<span>Escolher arquivo ou foto</span><input type="file" id="read-file" accept="application/pdf,image/*,.csv,text/csv,text/plain" multiple></label><p class="note"><b>Seu arquivo não fica guardado.</b> Ele vai uma única vez para a API do Claude, com a sua chave, só para ser lido. O app não salva o arquivo. CPF e números longos de conta são apagados antes quando o arquivo tem texto de verdade. Em fotos e digitalizações não dá para esconder, então cubra se preferir.</p>` : '<p class="note">Para ler arquivos, coloque sua chave da API do Claude em Ajustes. Sem ela, você ainda pode adicionar contas e entradas à mão.</p>');
+    d.innerHTML = top + `<p>${R.items.length ? `Encontrei ${plural(R.items.length, 'item')}. Corrija o que estiver errado e desmarque o que não quiser.` : ''}${R.cut ? ' Era longo, então só as primeiras páginas foram lidas.' : ''}</p>${leitorModos()}<ul class="found">${R.items.map((x, i) => `<li class="${x.on ? '' : 'skip-it'}"><button type="button" class="ck${x.on ? ' on' : ''}" role="checkbox" aria-checked="${x.on}" id="rd-${i}" data-a="readTick" data-k="${i}" aria-label="Adicionar ${esc(x.name)}">${ic('check')}</button><div><input type="text" data-r="name" data-i="${i}" value="${esc(x.name)}" aria-label="Nome"><div class="line">${sel(i, 'kind', KINDS, x.kind)}<span class="cash"><i>${esc(S.set.currency || 'R$')}</i><input type="text" inputmode="decimal" data-r="amount" data-i="${i}" value="${x.amount.toFixed(2).replace('.', ',')}" aria-label="Valor"></span><input type="date" data-r="date" data-i="${i}" value="${x.date}" aria-label="${x.kind === 'income' ? 'Data do pagamento' : x.kind === 'gasto' ? 'Data da compra' : 'Próximo vencimento'}">${x.kind === 'income' ? '' : x.kind === 'gasto' ? `<input type="text" data-r="group" data-i="${i}" value="${esc(x.group)}" aria-label="Categoria" placeholder="Categoria" list="lgrupos">` : sel(i, 'every', x.kind === 'sub' ? PERIOD : EVERY, x.every)}</div>${x.note ? `<p class="sub">${esc(x.note)}</p>` : ''}</div></li>`).join('')}</ul><datalist id="lgrupos">${groups().map(g => `<option value="${esc(g)}">`).join('')}</datalist><p class="err" id="rerr" role="alert"></p><div class="acts rfoot">${btn(n ? `Adicionar ${n} ao meu painel` : 'Nada marcado', 'readAdd', {}, 'main')}${btn('Ler outro', 'readAgain')}</div>`;
+  } else d.innerHTML = top + (R.msg ? `<p class="note" role="alert">${esc(R.msg)}</p>` : '') + leitorInicio();
 }
 async function readFiles(files) {
   const me = R, l = [...files].slice(0, 6); if (!me || !l.length || !S.ask) return;
@@ -109,17 +110,18 @@ function addRead() {
   if (bad) return $('#rerr').textContent = `"${bad.name || 'Um destes'}" precisa de nome, valor e data.`;
   for (const x of l) {
     const title = x.name.trim(), amount = num(x.amount), o = x.old && get(x.old);
-    if (x.kind === 'income') put({ type: 'txn', kind: 'income', title, amount, date: x.date, group: x.group || 'Salário' }, 1);
+    if (x.kind === 'gasto') addGasto(x);
+    else if (x.kind === 'income') put({ type: 'txn', kind: 'income', title, amount, date: x.date, group: x.group || 'Salário', ...(x.imp ? { imp: x.imp } : {}) }, 1);
     else if (x.kind === 'sub') { const b = o?.type === 'buy' ? o : { type: 'buy', group: 'Assinaturas' }; put({ ...b, title: b.title || title, price: amount, sub: true, period: x.every, date: x.date }, 1); }
-    else { const b = o?.type === 'bill' ? o : { type: 'bill', group: x.group || 'Contas' }; put({ ...b, title: b.title || title, amount, date: b.date > x.date ? b.date : x.date, freq: x.every, anchor: +(b.date > x.date ? b.date : x.date).slice(8), done: false }, 1); }
+    else { const b = o?.type === 'bill' ? o : { type: 'bill', group: x.group || 'Contas' }; put({ ...b, title: b.title || title, amount, date: b.date > x.date ? b.date : x.date, freq: x.every, anchor: +(b.date > x.date ? b.date : x.date).slice(8), done: false, ...(x.semSoma && x.venc ? { semSoma: [...new Set([...String(b.semSoma || '').split(' ').filter(Boolean), x.venc])].slice(-24).join(' ') } : {}) }, 1); }
   }
   $('#read').close(); render(); toast(`${plural(l.length, 'item')} no painel.`);
 }
 const readBtn = (label, cls = 'dash') => btn(ic('photo') + label, 'read', {}, cls);
 
 // The upload card on the Finances overview: choosing or dropping a file starts reading it right away.
-const uploadCard = () => `<section class="card upcard" id="upcard" aria-label="Enviar um extrato"><span class="round" aria-hidden="true">${ic('photo')}</span><div><h2>Envie um <em>extrato</em></h2><p>Extrato do banco, fatura, conta ou holerite. Você confere o que foi encontrado antes de adicionar.</p><p class="sub">${S.ask ? 'O Claude lê o arquivo uma vez. O app não guarda.' : 'Opcional: precisa de uma chave da API do Claude.'}</p></div>${S.ask ? '<label class="btn main">Escolher arquivo<input type="file" id="up-file" accept="application/pdf,image/*,.csv,text/csv,text/plain" multiple></label>' : btn('Configurar', 'goto', { p: 'setup', to: 'c-chave' })}</section>`;
-const readNow = files => { if (!files.length || $('dialog[open]')) return; openReader(S.route === 'calendar' ? 'cal' : 'money'); readFiles(files); };
+const uploadCard = () => `<section class="card upcard" id="upcard" aria-label="Enviar um extrato"><span class="round" aria-hidden="true">${ic('photo')}</span><div><h2>Envie uma <em>fatura</em></h2><p>Fatura do cartão, boleto, conta, holerite ou extrato do banco. Você confere antes de adicionar.</p><p class="sub">Lido aqui, no seu aparelho. Aceita PDF, OFX e CSV.</p></div><label class="btn main">Escolher arquivo<input type="file" id="up-file" accept="${TIPOS_LOCAL()}" multiple></label></section>`;
+const readNow = files => { if (!files.length || $('dialog[open]')) return; openReader(S.route === 'calendar' ? 'cal' : 'money'); R.mode === 'money' ? lerLocal(files) : readFiles(files); };
 const dropAt = '#upcard,.cal.month>.month'; // a file can also be dropped straight onto the month
 document.addEventListener('dragover', e => $$(dropAt).forEach(x => x.classList.toggle('over', x.contains(e.target))));
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) $$(dropAt).forEach(x => x.classList.remove('over')); });
@@ -186,7 +188,7 @@ async function calLink() {
 Object.assign(MORE, {
   calRead: () => openReader('cal'), calLink, calText: () => { const t = $('#rd-text').value.trim(); if (!t) return $('#rd-text').focus(); calAsk(CAL() + '\n\nThe document:\n' + hideIds(t).slice(0, 120000), {}); },
 });
-FORMS.calLink = calLink;
+FORMS.calLink = calLink; FORMS.senhaPdf = () => { const v = $('#pdf-senha').value; if (v) R.senha.ok(v); };
 
 /* ---------- a book from its link or from a screenshot ---------- */
 const bookSay = (t, h = '') => { const e = $('#bookmsg'); if (e) e.innerHTML = esc(t) + h; };
@@ -254,15 +256,16 @@ function pickFolder(k) {
 
 Object.assign(MORE, {
   read: () => openReader('money'), readClose: () => $('#read').close(), readAgain: () => { R.step = 'start'; R.msg = ''; drawReader(); }, readAdd: addRead,
+  leitorModo: d => { R.modo = +d.k; R.items = R.modo ? R.detalhe : R.total; drawReader(); $('#lm-' + d.k)?.focus(); }, leitorTudo: d => { R.items.forEach(x => { x.on = !!+d.k; }); drawReader(); }, lerClaude: () => readFiles(R.arqs),
   readTick: d => { const x = R.items[+d.k]; x.on = !x.on; drawReader(); $('#rd-' + d.k)?.focus(); },
   side: d => setting({ side: d.k }), folderPick: d => pickFolder(d.k), folderReset: () => setting({ folders: {} }), findClose: () => $('#find').close()
 });
 CHANGES.sideOwn = t => setting({ side: t.value });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.id === 'read-file' && t.files.length) { const l = [...t.files]; t.value = ''; readFiles(l); }
+  const t = e.target; if (t.id === 'read-file' && t.files.length) { const l = [...t.files]; t.value = ''; R?.mode === 'money' ? lerLocal(l) : readFiles(l); }
   if (t.id === 'up-file' && t.files.length) { const l = [...t.files]; t.value = ''; readNow(l); }
   if (t.id === 'f-shot' && t.files[0]) { const f = t.files[0]; t.value = ''; bookFromShot(f); }
-  if (t.dataset.r && R) { const x = R.items[+t.dataset.i], k = t.dataset.r; x[k] = k === 'amount' ? num(t.value) : t.value; if (k === 'kind' && R.mode === 'cal') return; if (k === 'kind') { x.old = ''; x.note = ''; if (x.kind === 'sub' && !PERIOD.some(p => p[0] === x.every)) x.every = 'monthly'; const o = x.kind === 'income' ? null : all(x.kind === 'sub' ? 'buy' : 'bill').find(b => sameName(b.title, x.name)); if (o) { x.old = o.id; x.note = 'Updates the one you have.'; } drawReader(); } }
+  if (t.dataset.r && R) { const x = R.items[+t.dataset.i], k = t.dataset.r; x[k] = k === 'amount' ? num(t.value) : t.value; if (k === 'kind' && R.mode === 'cal') return; if (k === 'kind') { x.old = ''; x.note = ''; if (x.kind === 'sub' && !PERIOD.some(p => p[0] === x.every)) x.every = 'monthly'; const o = x.kind === 'income' || x.kind === 'gasto' ? null : all(x.kind === 'sub' ? 'buy' : 'bill').find(b => sameName(b.title, x.name)); if (o) { x.old = o.id; x.note = 'Atualiza o que você já tem.'; } drawReader(); } }
 });
 let linkT; document.addEventListener('input', e => { if (e.target.id !== 'f-link' || D?.type !== 'book') return; clearTimeout(linkT); const u = e.target.value.trim(); if (/^https?:\/\/[^\s/]+\/\S+/.test(u)) linkT = setTimeout(() => D?.type === 'book' && $('#f-link')?.value.trim() === u && bookFromLink(u), 700); });
 document.addEventListener('click', e => { const r = e.target.id === 'find' && e.target.getBoundingClientRect(); if (r && e.clientX && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) e.target.close(); });

@@ -174,6 +174,7 @@ function entries(from, to) {
     switch (it.type) {
       case 'task': for (const d of occ(it, from, to)) add(it, d, { check: 1, done: isDone(it, d) }); break;
       case 'appt': for (const d of occ(it, from, to)) add(it, d, { sub: it.place }); break;
+      case 'game': if (isDate(it.date)) add(it, it.date, { title: 'Terminei: ' + it.title }); break;
       case 'reply': if (isDate(it.date)) add(it, it.date, { title: 'Responder: ' + it.title, check: 1, done: it.done }); break;
       case 'bill': {
         const paid = (it.paidLog || []).filter(l => isDate(l.due)); for (const l of paid) add(it, l.due, { title: it.title, sub: cash(l.amount) + ' (pago)', done: true });

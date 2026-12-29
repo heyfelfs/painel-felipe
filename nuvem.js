@@ -171,6 +171,9 @@ const Nuvem = (() => {
     return card('Sincronizar <em>aparelhos</em>', s ? `<p>Conectado como <b>${esc(s.email)}</b>.</p><p>${esc(t?.[0] || '')}.${ultima ? ` Última vez às ${fT(new Date(ultima).toTimeString().slice(0, 5))}.` : ''}</p>${estado === 'preparar' ? '<p>Cole o conteúdo do arquivo supabase.sql no SQL Editor do Supabase e toque em Run.</p>' : estado === 'erro' ? `<p class="sub">Detalhe: ${esc(detalhe)}</p>` : ''}<div class="acts">${btn('Sincronizar agora', 'nuvemJa', {}, 'main')}${btn('Sair da conta', 'nuvemSair')}</div>`
       : `<p>${estado === 'sair' || dono() ? 'Você não está conectado. O que mudar aqui fica guardado e sobe quando você entrar de novo.' : 'Entre com a mesma conta em cada aparelho e veja tudo em todos: tarefas, contas, hábitos, fotos e tema. O que já está aqui vai junto.'}</p><div class="acts">${btn('Entrar', 'nuvemEntrar', {}, 'main')}${dono() ? '' : btn('Criar conta', 'nuvemCriar')}</div>`, { id: 'c-nuvem' });
   };
+  // Busca de jogos: a função "capas", no Supabase, fala com a IGDB. A chave dela nunca passa por aqui.
+  const jogos = { busca: async busca => (await (await comConta('/functions/v1/capas', { metodo: 'POST', corpo: { busca } })).json()).jogos || [], capa: async capa => (await comConta('/functions/v1/capas', { metodo: 'POST', corpo: { capa } })).blob() };
+  S.jogos = jogos;
   return { cartao, janela, sair, sincroniza, conectado: () => !!sessao(), texto: () => sessao() || estado === 'sair' ? TEXTO[estado] : null };
 })();
 const ACOES_NUVEM = { nuvemEntrar: () => Nuvem.janela('entrar'), nuvemCriar: () => Nuvem.janela('criar'), nuvemSair: () => Nuvem.sair(), nuvemJa: () => Nuvem.sincroniza() };

@@ -23,6 +23,12 @@ Com conta: também no seu projeto do Supabase, e aparecem em todos os aparelhos 
 - O plano grátis do Supabase não faz backup. Exporte o seu em Ajustes de vez em quando.
 - O backup não tem senha. Guarde em lugar seguro.
 
+CAPAS DOS JOGOS (OPCIONAL)
+A busca usa a IGDB por meio de uma função no seu Supabase, porque a senha da IGDB não pode ficar neste site.
+Crie uma Edge Function chamada "capas" com o conteúdo de capas.ts e guarde nos Secrets dela
+TWITCH_CLIENT_ID e TWITCH_CLIENT_SECRET. Nunca coloque essas duas chaves nos arquivos do site.
+Sem isso, dá para escolher a imagem da capa à mão.
+
 LEITURA DE EXTRATOS, AGENDAS E LIVROS (OPCIONAL)
 Precisa de uma chave da API do Claude (console da Anthropic), cobrada à parte da assinatura do Claude.
 Cole em Ajustes > Claude. Ela fica só naquele navegador. Todo o resto funciona sem chave.

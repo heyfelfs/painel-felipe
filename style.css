@@ -383,5 +383,15 @@ mark{color:inherit;background:none;border-radius:4px;-webkit-box-decoration-brea
 /* O total em reais encolhe para caber no bloco. */
 .tile{container-type:inline-size}.tile b.long{font-size:clamp(20px,min(3.3vw,17cqi),42px);white-space:nowrap}
 
+/* ---------- jogos finalizados ---------- */
+.jogos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px 16px}.ano+.ano{margin-top:34px}.ano>h2{margin-bottom:14px}.ano h2 small{font:500 15px var(--sans);color:var(--mut);margin-left:6px}
+.jogo{display:grid;gap:5px;width:100%;border:0;background:none;padding:0;text-align:left;color:inherit;align-content:start}.jogo b{font-size:16px;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}.jogo small{color:var(--mut);font-size:14px}.trecho{font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.capa{display:block;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:var(--soft);box-shadow:0 14px 26px -16px #0000008c}.capa img{width:100%;height:100%;object-fit:cover;display:block}.jogo:hover .capa{transform:translateY(-3px)}.jogo .capa{transition:transform .2s}.semcapa{display:grid;place-items:center;height:100%}
+.nota{display:inline-flex;gap:2px}.nota svg{width:17px;height:17px;fill:color-mix(in srgb,var(--mut) 28%,transparent)}.nota .on{fill:#e0a21b}.escuro .nota .on,.escuro .notar .on svg{fill:#ffd23f;stroke:#ffd23f}
+.notar{display:flex;gap:2px;margin-left:-6px}.notar button{border:0;background:none;padding:6px;width:46px;height:46px}.notar svg{width:100%;height:100%;fill:none;stroke:var(--mut);stroke-width:1.500;stroke-linejoin:round}.notar .on svg{fill:#e0a21b;stroke:#e0a21b}
+#jogobusca{margin-top:8px}#jogobusca p:empty{display:none}#jogobusca ul{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;max-height:330px;overflow-y:auto}#jogobusca li button{border:0;background:none;padding:0;width:100%;text-align:left;display:grid;gap:3px;color:inherit}#jogobusca img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:var(--soft)}#jogobusca li b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}#jogobusca li small{color:var(--mut);font-size:13px}
+.verjogo{display:grid;grid-template-columns:minmax(110px,170px) 1fr;gap:18px;align-items:start}.verjogo .nota svg{width:24px;height:24px}.texto{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}.fonte{margin-top:26px}.fonte a{color:var(--em)}
+@media(max-width:600px){.jogos{grid-template-columns:repeat(2,minmax(0,1fr))}.verjogo{grid-template-columns:104px 1fr}}
+
 /* ---------- conta (sincronização) ---------- */
 #conta form{display:grid;gap:14px}#conta .aviso:empty{display:none}#conta .aviso{font-weight:600}#conta .fld,#conta .sub{margin:0}

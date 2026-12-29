@@ -3,7 +3,7 @@
 /* ---------- one record per day: mood, energy, water, gratitude, photos, wins ---------- */
 const dayOf = d => get('day-' + d) || { id: 'day-' + d, type: 'day', date: d };
 const setDay = (d, o, quiet) => put({ ...dayOf(d), ...o }, quiet);
-const waterGoal = () => Math.max(1, Math.min(20, Math.round(num(S.set.waterGoal)) || 8));
+const waterOn = d => num(dayOf(d).garrafas), waterGoal = () => Math.max(1, Math.min(12, Math.round(num(S.set.metaGarrafas)) || 4)); // garrafas de 500 ml
 const sleepLog = d => all('log').filter(x => x.metric === 'sleep' && x.date === d).sort((a, b) => (b.updated || 0) - (a.updated || 0))[0];
 const sleepOn = d => { const l = sleepLog(d); return l ? num(l.value) : null; };
 const pagesOn = d => all('book').reduce((a, b) => a + Math.max(0, num((b.read || {})[d])), 0);
@@ -15,14 +15,16 @@ const moodPick = d => { const v = num(dayOf(d).mood); return `<div class="moods"
 const slide = (id, c, v, min, max, label, o = {}) => `<input type="range" class="slide" id="${id}" data-c="${c}"${data(o)} min="${min}" max="${max}" value="${v}" aria-label="${esc(label)}" style="--p:${max > min ? (v - min) / (max - min) * 100 : 0}%">`;
 const energy = d => { const v = num(dayOf(d).energy); return `<div class="energy"><p><b>Energia</b><span id="en-out">${v ? v + ' de 10' : 'Deslize para marcar'}</span></p>${slide('en-in', 'energy', v || 5, 1, 10, 'Energia de 1 a 10', { d })}</div>`; };
 
-/* ---------- water ---------- */
+/* ---------- água, em garrafas de 500 ml ---------- */
+const litros = n => n * 500 >= 1000 ? nb(n / 2) + ' L' : nb(n * 500) + ' ml';
 function waterCard() {
-  const n = num(dayOf(today()).water), g = waterGoal(), y = k => k ? 140 - Math.min(1, k / g) * 140 : 175, was = S.pour ?? n; S.pour = null;
-  return `<section class="card water" id="c-water"><header><div><h2>Beber água</h2><p class="sub"><b>${n}</b> de ${plural(g, 'copo')}</p></div></header>
-  <button type="button" class="glass" id="glass" data-a="pour" data-k="1" aria-label="Toque no copo para adicionar um. ${n} de ${g} até agora"><svg viewBox="0 0 200 226" aria-hidden="true"><defs><clipPath id="gl"><path d="M31 32h138l-18 160q-2 12-14 12H63q-12 0-14-12z"/></clipPath><linearGradient id="wg" x2="0" y2="1"><stop offset="0" stop-color="#8fbce0"/><stop offset="1" stop-color="#4f86ba"/></linearGradient></defs>
-  <ellipse cx="100" cy="212" rx="62" ry="7" fill="#4f86ba" opacity=".22"/><g clip-path="url(#gl)"><rect width="200" height="226" fill="#fff" opacity=".35"/><g class="wat" style="--y:${y(n)}px;--y0:${y(was)}px"><rect y="58" width="200" height="300" fill="url(#wg)"/><ellipse cx="100" cy="58" rx="72" ry="5" fill="#c4dff2"/>${n ? '<g fill="#fff" opacity=".6" stroke="#fff"><rect x="52" y="46" width="26" height="24" rx="6" transform="rotate(-9 65 58)"/><rect x="86" y="49" width="28" height="25" rx="6" transform="rotate(6 100 60)"/><rect x="122" y="46" width="25" height="24" rx="6" transform="rotate(-5 134 58)"/></g>' : ''}</g></g>
-  ${was < n ? '<path class="stream" d="M100 0v190" stroke="#8fbce0" stroke-width="9" stroke-linecap="round"/>' : ''}<path d="M27 24h146l-19 169q-3 17-19 17H65q-16 0-19-17z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M44 42l14 140" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><g stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".9">${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${157 - i * 2.4} ${64 + i * 22}h-${i % 2 ? 10 : 17}"/>`).join('')}</g></svg></button>
-  <div class="pour"><button type="button" class="round" id="water-less" data-a="pour" data-k="-1" aria-label="Tirar um copo"${n ? '' : ' disabled'}>${ic('minus')}</button><button type="button" class="btn" id="water-more" data-a="pour" data-k="1">${ic('plus')}Encher um copo</button></div></section>`;
+  const n = waterOn(today()), g = waterGoal(), y = k => k ? 140 - Math.min(1, k / g) * 140 : 175, was = S.pour ?? n; S.pour = null;
+  const forma = 'M87 20v24q0 11-15 19-19 10-19 32v91q0 19 19 19h56q19 0 19-19V95q0-22-19-32-15-8-15-19V20z';
+  return `<section class="card water" id="c-water"><header><div><h2>Beber água</h2><p class="sub"><b>${nb(n)}</b> de ${plural(g, 'garrafa')}</p><p class="sub">${litros(n)} de ${litros(g)}</p></div></header>
+  <button type="button" class="glass" id="glass" data-a="pour" data-k="1" aria-label="Toque na garrafa para adicionar uma de 500 ml. ${nb(n)} de ${g} até agora"><svg viewBox="0 0 200 226" aria-hidden="true"><defs><clipPath id="gl"><path d="${forma}"/></clipPath><linearGradient id="wg" x2="0" y2="1"><stop offset="0" stop-color="#8fbce0"/><stop offset="1" stop-color="#4f86ba"/></linearGradient></defs>
+  <ellipse cx="100" cy="213" rx="54" ry="7" fill="#4f86ba" opacity=".22"/><g clip-path="url(#gl)"><rect width="200" height="226" fill="#fff" opacity=".35"/><g class="wat" style="--y:${y(n)}px;--y0:${y(was)}px"><rect y="62" width="200" height="300" fill="url(#wg)"/><ellipse cx="100" cy="62" rx="50" ry="4" fill="#c4dff2"/></g>${was < n ? '<path class="stream" d="M100 0v200" stroke="#8fbce0" stroke-width="9" stroke-linecap="round"/>' : ''}</g>
+  <path d="${forma}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M81 17h38" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M65 96v84" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/><g stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".9">${Array.from({ length: g - 1 }, (_, i) => `<path d="M144 ${62 + 140 - (i + 1) / g * 140}h-15"/>`).join('')}</g></svg></button>
+  <div class="pour"><button type="button" class="round" id="water-less" data-a="pour" data-k="-1" aria-label="Tirar uma garrafa"${n ? '' : ' disabled'}>${ic('minus')}</button><button type="button" class="btn" id="water-more" data-a="pour" data-k="1" aria-label="Adicionar 1 garrafa de 500 ml">${ic('plus')}1 garrafa</button></div></section>`;
 }
 
 /* ---------- sleep ---------- */
@@ -37,16 +39,16 @@ function sleepCard() {
 
 /* ---------- habits ---------- */
 const HC = { blue: ['Azul', '#b5d1ea', '#4f86ba'], peach: ['Pêssego', '#f6cfc0', '#dd8a68'], lilac: ['Lilás', '#d6cdf5', '#7d6bc4'], pink: ['Rosa', '#fbc3d8', '#d23f82'], sage: ['Sálvia', '#bfdcc8', '#55936b'], honey: ['Mel', '#f0d9ae', '#a87a1f'] };
-const HCK = Object.keys(HC), TRACK = [['', 'Eu mesmo marco'], ['water', 'Copos de água que eu encho'], ['sleep', 'Horas de sono que registro'], ['pages', 'Páginas que leio']];
-const STARTERS = [['Beber água', '', 'blue', 'water', 8], ['Me mexer 30 minutos', '30 min', 'peach', '', ''], ['Dormir 7 horas', '', 'lilac', 'sleep', 7], ['Alongar', '', 'pink', '', ''], ['Meditar', '10 min', 'sage', '', ''], ['Ler 20 páginas', '', 'honey', 'pages', 20]];
+const HCK = Object.keys(HC), TRACK = [['', 'Eu mesmo marco'], ['garrafas', 'Garrafas de água que eu bebo'], ['sleep', 'Horas de sono que registro'], ['pages', 'Páginas que leio']];
+const STARTERS = [['Beber água', '', 'blue', 'garrafas', 4], ['Me mexer 30 minutos', '30 min', 'peach', '', ''], ['Dormir 7 horas', '', 'lilac', 'sleep', 7], ['Alongar', '', 'pink', '', ''], ['Meditar', '10 min', 'sage', '', ''], ['Ler 20 páginas', '', 'honey', 'pages', 20]];
 const habits = () => all('habit').sort((a, b) => (a.created || 0) - (b.created || 0));
-const habitNow = (h, d) => h.track === 'water' ? num(dayOf(d).water) : h.track === 'sleep' ? sleepOn(d) || 0 : h.track === 'pages' ? pagesOn(d) : (h.doneOn || {})[d] ? 1 : 0;
-const habitGoal = h => h.track === 'water' ? num(h.goal) || waterGoal() : h.track === 'sleep' ? num(h.goal) || 7 : h.track === 'pages' ? num(h.goal) || 20 : 1;
+const habitNow = (h, d) => h.track === 'garrafas' ? waterOn(d) : h.track === 'sleep' ? sleepOn(d) || 0 : h.track === 'pages' ? pagesOn(d) : (h.doneOn || {})[d] ? 1 : 0;
+const habitGoal = h => h.track === 'garrafas' ? num(h.goal) || waterGoal() : h.track === 'sleep' ? num(h.goal) || 7 : h.track === 'pages' ? num(h.goal) || 20 : 1;
 const habitDone = (h, d) => habitNow(h, d) >= habitGoal(h);
 const streak = h => { let d = today(), n = 0; if (!habitDone(h, d)) d = addD(d, -1); while (n < 730 && habitDone(h, d)) { n++; d = addD(d, -1); } return n; };
 const flower = (c, on, i) => `<svg class="flower" viewBox="0 0 48 70" aria-hidden="true"><path d="M24 70V${on ? 26 : 44}M24 58q-13 0-15-10 13-1 15 10zM24 52q12-1 15-11-13-1-15 11z" fill="#5f9a6d" stroke="#5f9a6d" stroke-width="2.400"/>${on ? (i % 3 === 2 ? `<g fill="${c}">${[8, 15, 22, 29].map((y, k) => `<ellipse cx="${18 - k}" cy="${y}" rx="5" ry="4"/><ellipse cx="${30 + k}" cy="${y}" rx="5" ry="4"/>`).join('')}<circle cx="24" cy="4" r="4"/></g>` : `<g transform="translate(24 20)"><g fill="${c}">${Array.from({ length: i % 3 ? 10 : 6 }, (_, k) => `<ellipse cy="-10" rx="${i % 3 ? 3.4 : 5.6}" ry="8" transform="rotate(${k * (i % 3 ? 36 : 60)})"/>`).join('')}</g><circle r="5" fill="#fbe7a8"/></g>`) : `<path d="M24 46q-7-7 0-15 7 8 0 15z" fill="${c}" opacity=".75"/>`}</svg>`;
 function habitTile(h, i) {
-  const d = today(), on = habitDone(h, d), n = habitNow(h, d), g = habitGoal(h), [, bg, fg] = HC[h.color] || HC[HCK[i % 6]], s = streak(h), u = { water: 'copos', sleep: 'horas', pages: 'páginas' }[h.track];
+  const d = today(), on = habitDone(h, d), n = habitNow(h, d), g = habitGoal(h), [, bg, fg] = HC[h.color] || HC[HCK[i % 6]], s = streak(h), u = { garrafas: 'garrafas', sleep: 'horas', pages: 'páginas' }[h.track];
   return `<li class="habit${on ? ' on' : ''}" style="--h:${bg};--f:${fg}"><button type="button" class="hck" role="checkbox" aria-checked="${on}" aria-label="${esc(h.title)}${u ? `, ${nb(n)} de ${g} ${u}` : ''}" id="hb-${esc(h.id)}" data-a="habit" data-id="${esc(h.id)}" data-d="${d}" style="--q:${Math.min(100, n / g * 100)}%">${ic('check')}</button>${s > 1 ? `<span class="fire" title="Dias seguidos">${s} dias</span>` : ''}<button type="button" class="t" data-a="edit" data-id="${esc(h.id)}">${esc(h.title)}</button><small>${esc(u ? `${nb(n)} de ${g} ${u}` : on ? 'Feito' : h.note || 'Toque no círculo')}</small>${flower(fg, on, i)}</li>`;
 }
 function habitCard() {
@@ -203,8 +205,8 @@ function inkRange(i, a, z) { const l = (bk().lines || []).find(x => x.id === i);
 const markGoal = (id, i, on, d) => { const g = get(id); if (!g) return; put(i ? { ...g, steps: g.steps.map(s => s.id === i ? { ...s, done: on, doneAt: on ? d : '' } : s) } : { ...g, done: on, doneAt: on ? d : '' }); };
 const MORE = {
   mood: d => { const v = num(dayOf(d.d).mood) === +d.k ? '' : +d.k; setDay(d.d, { mood: v }); },
-  pour: d => { const n = num(dayOf(today()).water), v = Math.max(0, Math.min(30, n + +d.k)); if (v === n) return; S.pour = n; setDay(today(), { water: v }); if (v === waterGoal() && +d.k > 0) toast('Essa era toda a água de hoje.'); },
-  habit: d => { const h = get(d.id); if (!h) return; if (h.track === 'water') return MORE.pour({ k: 1 }); if (h.track === 'sleep') { S.sub.health = 'checkin'; return go('health'); } if (h.track === 'pages') return go('library'); const on = { ...h.doneOn }; on[d.d] ? delete on[d.d] : on[d.d] = 1; put({ ...h, doneOn: on }); },
+  pour: d => { const n = waterOn(today()), v = Math.max(0, Math.min(20, n + +d.k)); if (v === n) return; S.pour = n; setDay(today(), { garrafas: v }); if (n < waterGoal() && v >= waterGoal()) toast('Essa era toda a água de hoje.'); },
+  habit: d => { const h = get(d.id); if (!h) return; if (h.track === 'garrafas') return MORE.pour({ k: 1 }); if (h.track === 'sleep') { S.sub.health = 'checkin'; return go('health'); } if (h.track === 'pages') return go('library'); const on = { ...h.doneOn }; on[d.d] ? delete on[d.d] : on[d.d] = 1; put({ ...h, doneOn: on }); },
   starter: d => { const [title, note, color, track, goal] = STARTERS[+d.k]; put({ type: 'habit', title, note, color, track, goal }); },
   ringGo: d => { S.tw = +d.k ? addD(S.tw, 7 * d.k) : monday(today()); render(); },
   top: d => { const t = get(d.id), on = t.top === today(); if (!on && topThree().length >= 3) return toast('Você já tem três. Termine uma ou tire a estrela antes.'); put({ ...t, top: on ? '' : today(), topAt: on ? '' : Date.now() }); },

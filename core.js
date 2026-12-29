@@ -60,6 +60,7 @@ const Store = {
   col: null, pend: new Map(), busy: new Set(), key: '', active: 0, wait: [],
   apply(map) {
     for (const [id, v] of this.pend) v ? map.set(id, v) : map.delete(id);
+    for (const [id, v] of map) { const n = emGarrafas(v); if (n !== v) map.set(id, n); }
     S.items = map; S.set = map.get('settings') || {};
   },
   stash() { if (this.key) ls.set(this.key, this.pend.size ? [...this.pend] : null); },
@@ -112,12 +113,19 @@ const Store = {
 };
 function useBrowser(why) {
   S.mode = 'browser'; S.loaded = true; S.slow = false; S.why = why || '';
-  const a = ls.get(LOCAL); S.items = new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).map(x => [x.id, x])); S.set = get('settings') || {};
+  const a = ls.get(LOCAL); S.items = new Map((Array.isArray(a) ? a : []).filter(x => x && x.id).map(x => [x.id, emGarrafas(x)])); S.set = get('settings') || {};
   S.save = 'browser'; showSave(); render();
+}
+// A água já foi contada em copos de 250 ml. Registro antigo vira garrafa de 500 ml ao ser lido: 2 copos = 1 garrafa.
+function emGarrafas(v) {
+  if (v?.type === 'day' && 'water' in v) { const { water, ...r } = v; return { ...r, garrafas: num(water) / 2 }; }
+  if (v?.type === 'habit' && v.track === 'water') return { ...v, track: 'garrafas', goal: num(v.goal) ? Math.ceil(num(v.goal) / 2) : v.goal };
+  if (v?.type === 'settings' && 'waterGoal' in v) { const { waterGoal, ...r } = v; return { ...r, metaGarrafas: Math.ceil(num(waterGoal) / 2) || '' }; }
+  return v;
 }
 const clean = o => JSON.parse(JSON.stringify(o));
 function put(it, quiet) {
-  const v = clean({ ...it, id: it.id || uid(), created: it.created || Date.now(), updated: Date.now() });
+  const v = emGarrafas(clean({ ...it, id: it.id || uid(), created: it.created || Date.now(), updated: Date.now() }));
   Store.change(v.id, v); if (!quiet) render(); return v;
 }
 function drop(id, quiet) { Store.change(id, null); if (!quiet) render(); }
